@@ -349,24 +349,36 @@ def numpy_encode(obj, primitives=False):
 
 	:param primitives: If True, arrays are serialized as (nested) lists without meta info.
 	"""
-	from numpy import ndarray, generic
-	if isinstance(obj, ndarray):
+	try:
+		import numpy as np
+	except ImportError:
+		return obj
+	
+	# Handle numpy arrays
+	if isinstance(obj, np.ndarray):
 		if primitives:
 			return obj.tolist()
 		else:
-			dct = hashodict((
+			return hashodict([
 				('__ndarray__', obj.tolist()),
 				('dtype', str(obj.dtype)),
-				('shape', obj.shape),
-			))
-			if len(obj.shape) > 1:
-				dct['Corder'] = obj.flags['C_CONTIGUOUS']
-			return dct
-	elif isinstance(obj, generic):
-		if NumpyEncoder.SHOW_SCALAR_WARNING:
-			NumpyEncoder.SHOW_SCALAR_WARNING = False
-			warning('json-tricks: numpy scalar serialization is experimental and may work differently in future versions')
-		return obj.item()
+				('shape', obj.shape)
+			])
+	
+	# Handle numpy scalar types - convert to Python equivalents
+	if isinstance(obj, np.integer):
+		return int(obj)
+	elif isinstance(obj, np.floating):
+		return float(obj)
+	elif isinstance(obj, np.complexfloating):
+		return complex(obj)
+	elif isinstance(obj, np.bool_):
+		return bool(obj)
+	elif isinstance(obj, np.bytes_):
+		return bytes(obj)
+	elif isinstance(obj, np.str_):
+		return str(obj)
+	
 	return obj
 
 
