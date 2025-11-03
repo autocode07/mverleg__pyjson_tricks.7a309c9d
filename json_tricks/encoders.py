@@ -98,39 +98,33 @@ class TricksEncoder(JSONEncoder):
 
 
 def json_date_time_encode(obj, primitives=False):
-	"""
+    """
 	Encode a date, time, datetime or timedelta to a string of a json dictionary, including optional timezone.
 
 	:param obj: date/time/datetime/timedelta obj
 	:return: (dict) json primitives representation of date, time, datetime or timedelta
 	"""
-	if primitives and isinstance(obj, (date, time, datetime)):
-		return obj.isoformat()
-	if isinstance(obj, datetime):
-		dct = hashodict([('__datetime__', None), ('year', obj.year), ('month', obj.month),
-			('day', obj.day), ('hour', obj.hour), ('minute', obj.minute),
-			('second', obj.second), ('microsecond', obj.microsecond)])
-		if obj.tzinfo:
-			dct['tzinfo'] = obj.tzinfo.zone
-	elif isinstance(obj, date):
-		dct = hashodict([('__date__', None), ('year', obj.year), ('month', obj.month), ('day', obj.day)])
-	elif isinstance(obj, time):
-		dct = hashodict([('__time__', None), ('hour', obj.hour), ('minute', obj.minute),
-			('second', obj.second), ('microsecond', obj.microsecond)])
-		if obj.tzinfo:
-			dct['tzinfo'] = obj.tzinfo.zone
-	elif isinstance(obj, timedelta):
-		if primitives:
-			return obj.total_seconds()
-		else:
-			dct = hashodict([('__timedelta__', None), ('days', obj.days), ('seconds', obj.seconds),
-				('microseconds', obj.microseconds)])
-	else:
-		return obj
-	for key, val in tuple(dct.items()):
-		if not key.startswith('__') and not val:
-			del dct[key]
-	return dct
+    if isinstance(obj, datetime):
+        if primitives:
+            return obj.isoformat()
+        else:
+            return {'__datetime__': obj.isoformat()}
+    elif isinstance(obj, date):
+        if primitives:
+            return obj.isoformat()
+        else:
+            return {'__date__': obj.isoformat()}
+    elif isinstance(obj, time):
+        if primitives:
+            return obj.isoformat()
+        else:
+            return {'__time__': obj.isoformat()}
+    elif isinstance(obj, timedelta):
+        if primitives:
+            return obj.total_seconds()
+        else:
+            return {'__timedelta__': obj.total_seconds()}
+    return obj
 
 
 def enum_instance_encode(obj, primitives=False, with_enum_value=False):
