@@ -12,16 +12,15 @@ from .utils import hashodict, get_arg_names, \
 
 
 def _fallback_wrapper(encoder):
-	"""
+    """
 	This decorator makes an encoder run only if the current object hasn't been changed yet.
 	(Changed-ness is checked with is_changed which is based on identity with `id`).
 	"""
-	@wraps(encoder)
-	def fallback_encoder(obj, is_changed, **kwargs):
-		if is_changed:
-			return obj
-		return encoder(obj, is_changed=is_changed, **kwargs)
-	return fallback_encoder
+    def wrapper(obj):
+        if not is_changed(obj):
+            return encoder(obj)
+        return obj
+    return wrapper
 
 
 def fallback_ignore_unknown(obj, is_changed=None, fallback_value=None):
