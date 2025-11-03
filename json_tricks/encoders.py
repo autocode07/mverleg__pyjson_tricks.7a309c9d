@@ -246,13 +246,13 @@ def numeric_types_encode(obj, primitives=False):
 			}
 	if isinstance(obj, Fraction):
 		if primitives:
-			return float(obj)
-		else:
 			return hashodict((
 				('__fraction__', True),
 				('numerator', obj.numerator),
 				('denominator', obj.denominator),
 			))
+		else:
+			return float(obj)
 	return obj
 
 
